@@ -40,7 +40,7 @@ public final class CommentFormatter {
   private static Node getAvatar(Option<String> authorEmail) {
     String email = authorEmail.getOrDefault("").trim().toLowerCase();
     String hash = DigestUtils.md5Hex(email.getBytes(Charset.forName("CP1252")));
-    String src = String.format("http://www.gravatar.com/avatar/%s?s=54&amp;d=mm", hash);
+    String src = String.format("https://www.gravatar.com/avatar/%s?s=54&amp;d=mm", hash);
     return new Element.Builder(Tag.IMG)
         .setRawAttribute(Attribute.CLASS, "gravatar")
         .setRawAttribute(Attribute.SRC, src)

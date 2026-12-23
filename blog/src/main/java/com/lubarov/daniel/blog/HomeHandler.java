@@ -56,7 +56,7 @@ final class HomeHandler implements PartialHandler {
         .addChild(new Element.Builder(Tag.UL)
             .addChild(new Element(Tag.LI, new AnchorBuilder().setHref("mailto:daniel@lubarov.com").addEscapedText("daniel@lubarov.com").build()))
             .addChild(new Element(Tag.LI, new AnchorBuilder().setHref("https://github.com/dlubarov").addEscapedText("Github").build()))
-            .addChild(new Element(Tag.LI, new AnchorBuilder().setHref("http://daniel.lubarov.com/resume/online.html").addEscapedText("Resume").build()))
+            .addChild(new Element(Tag.LI, new AnchorBuilder().setHref("https://daniel.lubarov.com/resume/online.html").addEscapedText("Resume").build()))
             .build())
         .build();
 

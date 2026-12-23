@@ -57,9 +57,9 @@ public final class Layout {
         StylesheetUtils.createCssLink("reset.css"),
         StylesheetUtils.createCssLink("common.css"),
         StylesheetUtils.createCssLink(smallScreen ? "mobile.css" : "desktop.css"),
-        StylesheetUtils.createCssLink("http://fonts.googleapis.com/css?family=Source+Code+Pro:400,600,700"),
-        StylesheetUtils.createCssLink("http://fonts.googleapis.com/css?family=Lato"),
-        StylesheetUtils.createCssLink("http://fonts.googleapis.com/css?family=Poiret+One"),
+        StylesheetUtils.createCssLink("https://fonts.googleapis.com/css?family=Source+Code+Pro:400,600,700"),
+        StylesheetUtils.createCssLink("https://fonts.googleapis.com/css?family=Lato"),
+        StylesheetUtils.createCssLink("https://fonts.googleapis.com/css?family=Poiret+One"),
         StylesheetUtils.createCssLink("prettify/prettify.css"),
         JavaScriptUtils.createJavaScriptLink("prettify/prettify.js"),
         TextNode.rawText(""
@@ -139,7 +139,7 @@ public final class Layout {
         .addRawText("Copyright &#169; 2013 Daniel Lubarov")
         .build();
     Element validatorLink = new AnchorBuilder()
-        .setHref("http://validator.w3.org/check?uri=referer")
+        .setHref("https://validator.w3.org/check?uri=referer")
         .setTarget("_blank")
         .addEscapedText("Valid XHTML5")
         .build();
