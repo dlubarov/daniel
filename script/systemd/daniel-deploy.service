@@ -1,0 +1,18 @@
+[Unit]
+Description=Build and deploy new commits to the blog
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=daniel-deploy
+RuntimeDirectory=daniel-deploy
+Environment=MAVEN_OPTS=-Xmx320m
+Environment=GIT_TERMINAL_PROMPT=0
+ExecStart=/usr/local/lib/daniel-blog/deploy-blog build
+ExecStartPost=+/usr/local/lib/daniel-blog/deploy-blog activate
+TimeoutStartSec=5min
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/daniel-blog/a /opt/daniel-blog/b /var/lib/daniel-deploy
+NoNewPrivileges=yes

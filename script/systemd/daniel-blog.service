@@ -1,0 +1,25 @@
+[Unit]
+Description=Daniel Lubarov's blog
+After=network.target
+RequiresMountsFor=/home/ubuntu/daniel
+
+[Service]
+User=daniel-blog
+WorkingDirectory=/opt/daniel-blog/current
+Environment=ENVIRONMENT=PRODUCTION
+Environment=LOG=WARN
+ExecStart=/usr/lib/jvm/java-11-amazon-corretto/bin/java -cp site.jar com.lubarov.daniel.multiweb.BlogApp
+Restart=always
+SuccessExitStatus=143
+RestartSec=10
+CapabilityBoundingSet=
+IPAddressDeny=any
+IPAddressAllow=localhost
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/ubuntu/daniel/blog/db
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

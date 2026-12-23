@@ -1,0 +1,59 @@
+#!/bin/bash
+# Installed root-owned. Only the build phase runs code from GitHub.
+set -euo pipefail
+cd /opt/daniel-blog
+old=$(readlink current)
+case "$old" in
+  a) next=b ;;
+  b) next=a ;;
+  *) exit 1 ;;
+esac
+
+if [[ ${1:-} == build ]]; then
+  [[ $EUID != 0 ]]
+  repo=https://github.com/dlubarov/daniel.git
+  head=$(git ls-remote --exit-code "$repo" refs/heads/master | cut -f1)
+  [[ $head != "$(cat current/revision)" ]] || exit 0
+
+  work=$(mktemp -d)
+  trap 'rm -rf -- "$work"' EXIT
+  git clone -q --depth 1 --branch master "$repo" "$work"
+  [[ $(git -C "$work" rev-parse HEAD) == "$head" ]]
+  (cd "$work" && mvn -B -o package -am -pl multiweb)
+
+  # Replace only the inactive jar and resources. Both slots share blog/db.
+  cp "$work/multiweb/target/multiweb-1.0-SNAPSHOT.jar" "$next/site.jar"
+  rm -rf -- "$next/blog/src/main/resources"
+  cp -R "$work/blog/src/main/resources" "$next/blog/src/main/"
+  echo "$head" > "$next/revision"
+  touch /run/daniel-deploy/ready
+  exit 0
+fi
+
+[[ ${1:-} == activate && $EUID == 0 ]]
+[[ -e /run/daniel-deploy/ready ]] || exit 0
+
+revision=$(runuser -u daniel-deploy -- cat "$next/revision")
+[[ $revision =~ ^[0-9a-f]{40}$ ]]
+
+switch_to() {
+  ln -sfn "$1" pending || return 1
+  mv -Tf pending current || return 1
+  systemctl restart daniel-blog
+}
+
+check_site() {
+  local url=http://127.0.0.1:8080
+  local opts=(-fsS --max-time 5 -H 'Host: daniel.lubarov.com')
+  curl "${opts[@]}" --retry-connrefused --retry 5 --retry-delay 1 "$url/" -o /dev/null &&
+    curl "${opts[@]}" "$url/common.css" -o /dev/null &&
+    [[ $(curl "${opts[@]}" "$url/_version" -o /dev/null -w '%{redirect_url}') == \
+       "https://github.com/dlubarov/daniel/commit/$revision" ]]
+}
+
+if ! switch_to "$next" || ! check_site; then
+  echo "Deployment failed. Restoring slot $old." >&2
+  switch_to "$old"
+  exit 1
+fi
+echo "Deployed $revision"

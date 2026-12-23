@@ -1,0 +1,10 @@
+[Unit]
+Description=Check for blog updates every two minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=2min
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target
