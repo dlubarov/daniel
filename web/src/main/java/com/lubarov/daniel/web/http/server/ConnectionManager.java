@@ -15,7 +15,9 @@ import com.lubarov.daniel.web.http.compression.AcceptEncodingParser;
 import com.lubarov.daniel.web.http.cookies.CookieManager;
 import com.lubarov.daniel.web.http.websocket.AcceptKeyGenerator;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.net.Socket;
@@ -38,7 +40,8 @@ final class ConnectionManager implements Runnable {
 
   @Override
   public void run() {
-    try {
+    try (Socket connection = socket) {
+      connection.setSoTimeout(15_000);
       runWithExceptions();
     } catch (Exception e) {
       logger.error(e, "Exception in connection management.");
@@ -46,7 +49,11 @@ final class ConnectionManager implements Runnable {
   }
 
   private void runWithExceptions() throws IOException {
-    Option<HttpRequest> optRequest = RequestReader.readRequest(socket.getInputStream());
+    InputStream input = socket.getInputStream();
+    // A WebSocket upgrade hands the raw stream to the frame reader.
+    if (webSocketHandler.isEmpty())
+      input = new BufferedInputStream(input);
+    Option<HttpRequest> optRequest = RequestReader.readRequest(input);
     if (optRequest.isEmpty()) {
       logger.debug("Received empty request.");
       return;
@@ -80,6 +87,7 @@ final class ConnectionManager implements Runnable {
     writer.write("\r\n");
     writer.flush();
 
+    socket.setSoTimeout(0);
     new WebSocketManager(request, socket, webSocketHandler.getOrThrow()).listen();
   }
 
@@ -141,7 +149,5 @@ final class ConnectionManager implements Runnable {
     // Write body.
     if (encodedContent.isDefined() && request.getMethod() != RequestMethod.HEAD)
       socket.getOutputStream().write(encodedContent.getOrThrow());
-
-    socket.close();
   }
 }

@@ -9,6 +9,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 
 public final class HttpServer {
   private static final Logger logger = Logger.forClass(HttpServer.class);
@@ -94,7 +95,11 @@ public final class HttpServer {
       do {
         try {
           Socket socket = serverSocket.accept();
-          executor.execute(new ConnectionManager(socket, handler, webSocketHandler));
+          try {
+            executor.execute(new ConnectionManager(socket, handler, webSocketHandler));
+          } catch (RejectedExecutionException e) {
+            socket.close();
+          }
         } catch (IOException e) {
           logger.error(e, "Failed to accept connection.");
         }
