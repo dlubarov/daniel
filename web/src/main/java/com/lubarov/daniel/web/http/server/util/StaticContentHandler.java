@@ -7,6 +7,7 @@ import com.lubarov.daniel.data.option.Option;
 import com.lubarov.daniel.data.unit.Duration;
 import com.lubarov.daniel.data.unit.Instant;
 import com.lubarov.daniel.data.util.Check;
+import com.lubarov.daniel.data.util.DigestUtils;
 import com.lubarov.daniel.data.util.FilenameUtils;
 import com.lubarov.daniel.data.util.IOUtils;
 import com.lubarov.daniel.web.http.DateUtils;
@@ -141,12 +142,7 @@ public final class StaticContentHandler implements PartialHandler {
       throw new RuntimeException("No SHA-256", e);
     }
 
-    byte[] hashBytes = digest.digest(bytes);
-    StringBuilder hexBuilder = new StringBuilder();
-    for (byte hashByte : hashBytes) {
-      hexBuilder.append(String.format("%02x", hashByte));
-    }
-    return hexBuilder.toString();
+    return DigestUtils.toHex(digest.digest(bytes));
   }
 
   private boolean isInContentRoot(File file) {

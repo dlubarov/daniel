@@ -20,8 +20,8 @@ public final class DigestUtils {
     return toHex(md5.digest(data));
   }
 
-  private static String toHex(byte[] bytes) {
-    StringBuilder sb = new StringBuilder();
+  public static String toHex(byte[] bytes) {
+    StringBuilder sb = new StringBuilder(bytes.length * 2);
     for (byte b : bytes)
       sb.append(Integer.toHexString(b & 0xFF | 0x100), 1, 3);
     return sb.toString();
